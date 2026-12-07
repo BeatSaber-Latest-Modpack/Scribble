@@ -55,10 +55,6 @@ namespace Scribble
 
             SetContext(_config.VisibleDuringPlay);
 
-            //MakeSptObject(@"C:\Users\Julian\Desktop\Scribble_Points.spt");
-            // LoadBundle();
-            //return;
-
             if (_config.FirstTimeLaunch)
             {
                 LoadAnimated("first", 0.004f, true);
@@ -69,17 +65,6 @@ namespace Scribble
                 if (!file.Exists) return;
                 Load(file);
             }
-        }
-
-        public void LoadBundle()
-        {
-            var data = File.ReadAllBytes("/home/julian/Desktop/Bundle/BSData");
-            var bundle = AssetBundle.LoadFromMemory(data);
-            var prefab = bundle.LoadAsset<GameObject>("MatSphere");
-            var go = Instantiate(prefab);
-            go.transform.position = new Vector3(0, 1, 0);
-            DontDestroyOnLoad(go);
-            Debug.Log("Loaded bundle");
         }
 
         public void SetContext(bool showInGame)

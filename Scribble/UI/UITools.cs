@@ -1,6 +1,5 @@
 ﻿using HMUI;
 using System.Linq;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,32 +7,6 @@ namespace Scribble
 {
     internal static class UITools
     {
-        public static TextMeshProUGUI CreateText(this RectTransform parent, string text, Vector2 anchoredPosition)
-        {
-            var textGo = new GameObject("Text");
-            textGo.SetActive(false);
-            var textComp = textGo.AddComponent<TextMeshProUGUI>();
-            textComp.font = Object.Instantiate(Resources.FindObjectsOfTypeAll<TMP_FontAsset>()
-                .First(t => t.name == "Teko-Medium SDF No Glow"));
-            textComp.rectTransform.SetParent(parent, false);
-            textComp.text = text;
-            textComp.fontSize = 14f;
-            textComp.overrideColorTags = true;
-            textComp.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-            textComp.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            textComp.rectTransform.sizeDelta = new Vector2(30f, 15f);
-            textComp.rectTransform.anchoredPosition = anchoredPosition;
-            textComp.rectTransform.pivot = new Vector2(0, 0.5f);
-
-            var fitter = textGo.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            textGo.SetActive(true);
-
-            return textComp;
-        }
-
         public static Image CreateImage(this RectTransform parent, Vector2 anchoredPosition, Vector2 sizeDelta)
         {
             var image_go = new GameObject("Image");
@@ -53,22 +26,10 @@ namespace Scribble
             return Object.Instantiate(go, parent, worldPositionStays);
         }
 
-        public static ScribbleUISlider CreateSlider(this Transform parent)
-        {
-            GameObject go = parent.CreateFromInstance<RangeValuesTextSlider>("PositionX");
-            return new ScribbleUISlider(go);
-        }
-
         public static ScribbleUISimpleButton CreateSimpleButton(this Transform parent, string text, ButtonColors? buttonColors = null)
         {
             GameObject go = parent.CreateFromInstance<NoTransitionsButton>("ApplyButton");
             return new ScribbleUISimpleButton(go, text, buttonColors);
-        }
-
-        public static ScribbleUICheckbox CreateCheckbox(this Transform parent)
-        {
-            GameObject go = parent.CreateFromInstance<Toggle>("Toggle");
-            return new ScribbleUICheckbox(go);
         }
 
         public static GameObject GetChild(this GameObject go, string path)

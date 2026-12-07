@@ -41,34 +41,6 @@ namespace Scribble
         }
     }
 
-    public class ScribbleUISlider : ScribbleUIElement
-    {
-        public RangeValuesTextSlider Slider;
-        public TextMeshProUGUI TextMesh;
-
-        public bool EnableDragging
-        {
-            set => Slider.SetField<TextSlider, bool>("_enableDragging", value);
-        }
-
-        public string Text
-        {
-            set => TextMesh.text = value;
-        }
-
-        public ScribbleUISlider(GameObject go) : base(go)
-        {
-            Slider = go.GetComponentInChildren<RangeValuesTextSlider>();
-            TextMesh = go.GetComponentInChildren<TextMeshProUGUI>();
-        }
-
-        public void SetRange(float min, float max)
-        {
-            Slider.minValue = min;
-            Slider.maxValue = max;
-        }
-    }
-
     public class ScribbleUISimpleButton : ScribbleUIElement
     {
         public NoTransitionsButton NoTransitionsButton;
@@ -144,27 +116,5 @@ namespace Scribble
         public Color Highlighted;
         public Color Pressed;
         public Color Disabled;
-    }
-
-    public class ScribbleUICheckbox : ScribbleUIElement
-    {
-        public Toggle Toggle;
-        public TextMeshProUGUI TextMesh;
-
-        public string Text
-        {
-            set => TextMesh.text = value;
-        }
-
-        public ScribbleUICheckbox(GameObject go) : base(go)
-        {
-            Toggle = go.GetComponentInChildren<Toggle>();
-            TextMesh = go.GetComponentInChildren<TextMeshProUGUI>();
-        }
-
-        public void AddListener(UnityAction<bool> action)
-        {
-            Toggle.onValueChanged.AddListener(action);
-        }
     }
 }
