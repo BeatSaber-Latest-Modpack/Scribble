@@ -37,7 +37,10 @@ namespace Scribble.Stores
 
         public Effect GetEffect(string name)
         {
-            return EffectsList.FirstOrDefault(effect => effect.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            // Some effects (e.g. "Standard", "Lit") were disabled, but brushes and saved drawings
+            // still reference them, so fall back to the first available effect.
+            return EffectsList.FirstOrDefault(effect => effect.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                   ?? EffectsList.FirstOrDefault();
         }
     }
 }
