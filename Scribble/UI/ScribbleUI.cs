@@ -260,7 +260,7 @@ namespace Scribble.UI
 
             var btn = _toolbar.CreateSimpleButton("Clear", toolbarButtonColors);
             SetupButton(btn);
-            btn.AddListener(delegate { if (!_scribbleContainer.IsInAnimation) _scribbleContainer.Clear(); });
+            btn.AddListener(delegate { _scribbleContainer.Clear(); });
             btn.GameObject.SetActive(true);
 
             btn = _toolbar.CreateSimpleButton("Undo", toolbarButtonColors);

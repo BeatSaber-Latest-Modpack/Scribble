@@ -14,7 +14,8 @@ namespace Scribble.Installers
         {
             _config = config;
 
-            if (_config.LastUsedVersion == "0.0.0") _config.FirstTimeLaunch = true;
+            // Runs again when the game restarts its menu, so this has to be reset too
+            _config.FirstTimeLaunch = _config.LastUsedVersion == "0.0.0";
             _config.LastUsedVersion = metadata.HVersion.ToString();
         }
 
