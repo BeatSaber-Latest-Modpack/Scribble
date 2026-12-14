@@ -37,7 +37,6 @@ namespace Scribble.Helpers
                 case ShaderPropertyType.Float:
                     if (float.TryParse(propertyValue, out float floatValue))
                     {
-                        Debug.Log($"Setting {propertyName} to {floatValue}");
                         mat.SetFloat(propertyName, floatValue);
                     }
 
