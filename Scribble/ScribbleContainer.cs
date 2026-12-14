@@ -27,6 +27,8 @@ namespace Scribble
         public LineRenderer CurrentLineRendererRight;
         private readonly List<LinerendererData> _lineRenderers = new List<LinerendererData>();
 
+        private static SaveSystem.DrawingData _drawingFromLastRun;
+
         private int _runningAnimations;
         private SiraLog _logger;
         private EffectStore _effects;
@@ -55,7 +57,13 @@ namespace Scribble
 
             SetContext(_config.VisibleDuringPlay);
 
-            if (_config.FirstTimeLaunch)
+            if (_drawingFromLastRun != null)
+            {
+                var drawing = _drawingFromLastRun;
+                _drawingFromLastRun = null;
+                LoadInstant(drawing);
+            }
+            else if (_config.FirstTimeLaunch)
             {
                 LoadAnimated("first", 0.004f, true);
             }
@@ -384,7 +392,11 @@ namespace Scribble
 
         private void LoadInstant(FileInfo file)
         {
-            var data = _saveSystem.LoadPng(file);
+            LoadInstant(_saveSystem.LoadPng(file));
+        }
+
+        private void LoadInstant(SaveSystem.DrawingData data)
+        {
             if (data == null) return;
             foreach (SaveSystem.SerializableLineRendererData lineRendererData in data.LineRendererData)
             {
@@ -501,7 +513,10 @@ namespace Scribble
 
         public void Dispose()
         {
-            // DestroyImmediate(gameObject);
+            if (this == null) return;
+
+            if (_lineRenderers.Count > 0) _drawingFromLastRun = new SaveSystem.DrawingData(_lineRenderers);
+            Destroy(gameObject);
         }
 
         internal class LinerendererData

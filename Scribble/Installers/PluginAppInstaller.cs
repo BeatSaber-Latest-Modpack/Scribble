@@ -12,7 +12,7 @@ namespace Scribble.Installers
         {
             _config = config;
 
-            if (_config.LastUsedVersion == "0.0.0") _config.FirstTimeLaunch = true;
+            _config.FirstTimeLaunch = _config.LastUsedVersion == "0.0.0";
             _config.LastUsedVersion = metadata.HVersion.ToString();
         }
 
