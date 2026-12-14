@@ -27,7 +27,7 @@ namespace Scribble
         public LineRenderer CurrentLineRendererRight;
         private readonly List<LinerendererData> _lineRenderers = new List<LinerendererData>();
 
-        private Coroutine _animatedLoadRoutine;
+        private int _runningAnimations;
         private SiraLog _logger;
         private EffectStore _effects;
         private SaveSystem _saveSystem;
@@ -35,7 +35,7 @@ namespace Scribble
         private Scene _menuScene;
         private FPSCounter _fpsCounter;
 
-        public bool IsInAnimation => _animatedLoadRoutine != null;
+        public bool IsInAnimation => _runningAnimations > 0;
 
         [Inject]
         private void Construct(SiraLog logger, EffectStore effects, SaveSystem saveSystem, PluginConfig config)
@@ -334,11 +334,21 @@ namespace Scribble
 
         public void Clear()
         {
+            StopAnimations();
             foreach (LinerendererData data in _lineRenderers)
             {
-                Destroy(data.LineRenderer);
+                Destroy(data.LineRenderer.gameObject);
             }
             _lineRenderers.Clear();
+        }
+
+        private void StopAnimations()
+        {
+            if (!IsInAnimation) return;
+            StopAllCoroutines();
+            _runningAnimations = 0;
+            StopAnimation = false;
+            OnAnimationStateChanged?.Invoke(false);
         }
 
         public void Undo()
@@ -410,19 +420,24 @@ namespace Scribble
 
         public void LoadAnimated(string resourceName, float delay, bool replace, float zOffset = 0)
         {
-            _animatedLoadRoutine = StartCoroutine(LoadAnimatedCoroutine(_saveSystem.LoadPngFromResource(resourceName), delay, replace, zOffset));
+            StartAnimation(_saveSystem.LoadPngFromResource(resourceName), delay, replace, zOffset);
         }
 
         public void LoadAnimated(FileInfo file, float delay, bool replace, float zOffset = 0)
         {
-            _animatedLoadRoutine = StartCoroutine(LoadAnimatedCoroutine(_saveSystem.LoadPng(file), delay, replace, zOffset));
+            StartAnimation(_saveSystem.LoadPng(file), delay, replace, zOffset);
         }
 
-        IEnumerator LoadAnimatedCoroutine(SaveSystem.DrawingData data, float delay, bool replace, float startDelay = 0)
+        private void StartAnimation(SaveSystem.DrawingData data, float delay, bool replace, float startDelay)
         {
-            if (data == null) yield break;
+            if (data == null) return;
             if (replace) Clear();
+            StartCoroutine(LoadAnimatedCoroutine(data, delay, startDelay));
+        }
 
+        IEnumerator LoadAnimatedCoroutine(SaveSystem.DrawingData data, float delay, float startDelay = 0)
+        {
+            _runningAnimations++;
             OnAnimationStateChanged?.Invoke(true);
 
             var waitForFpsSecs = new WaitForSeconds(0.1f);
@@ -465,9 +480,10 @@ namespace Scribble
                 }
             }
 
+            _runningAnimations--;
+            if (IsInAnimation) yield break;
             OnAnimationStateChanged?.Invoke(false);
             StopAnimation = false;
-            _animatedLoadRoutine = null;
         }
 
         private IEnumerator WaitForFrames(int frameCount)
