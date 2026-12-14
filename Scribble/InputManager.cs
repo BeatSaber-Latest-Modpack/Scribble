@@ -1,83 +1,47 @@
 ﻿using System;
+using SiraUtil.Tools.FPFC;
 using UnityEngine;
 
 namespace Scribble
 {
-    internal class VrInputManager : InputManager
-    {
-        public SaberType SaberType;
-
-        private string _inputString;
-
-        protected override void Start()
-        {
-            _inputString = SaberType == SaberType.SaberA ? "TriggerLeftHand" : "TriggerRightHand";
-            //Debug.LogError("VR Input Manager Initialized");
-        }
-
-        protected override void Update()
-        {
-            float triggerValue = Input.GetAxis(_inputString);
-            if (triggerValue > 0.8f && UpTriggered)
-            {
-                UpTriggered = false;
-                InvokeButtonPressed();
-            }
-            else if (triggerValue < 0.8f && !UpTriggered)
-            {
-                UpTriggered = true;
-                InvokeButtonReleased();
-            }
-        }
-    }
-
-    internal class MouseInputManager : InputManager
-    {
-        public int ButtonIdx = 0;
-
-        protected override void Start()
-        {
-            //Debug.LogError("Mouse Input Manager Initialized");
-        }
-
-        protected override void Update()
-        {
-            if (Input.GetMouseButton(ButtonIdx) && UpTriggered)
-            {
-                UpTriggered = false;
-                InvokeButtonPressed();
-            }
-            else if (Input.GetMouseButtonUp(ButtonIdx) && !UpTriggered)
-            {
-                UpTriggered = true;
-                InvokeButtonReleased();
-            }
-        }
-    }
-
     internal class InputManager : MonoBehaviour
     {
         public event Action ButtonPressed;
         public event Action ButtonReleased;
 
-        protected bool UpTriggered = true;
+        private IFPFCSettings _fpfcSettings;
+        private string _triggerAxis;
+        private int _mouseButton;
+        private bool _wasPressed;
 
-        protected virtual void Start()
+        public void Init(SaberType saberType, IFPFCSettings fpfcSettings)
         {
+            _fpfcSettings = fpfcSettings;
+            _triggerAxis = saberType == SaberType.SaberA ? "TriggerLeftHand" : "TriggerRightHand";
+            _mouseButton = saberType == SaberType.SaberA ? 0 : 1;
         }
 
-        protected void InvokeButtonPressed()
+        private void Update()
+        {
+            var pressed = _fpfcSettings.Enabled
+                ? Input.GetMouseButton(_mouseButton)
+                : Input.GetAxis(_triggerAxis) > 0.8f;
+
+            if (pressed == _wasPressed) return;
+            _wasPressed = pressed;
+
+            if (pressed) InvokeButtonPressed();
+            else InvokeButtonReleased();
+        }
+
+        private void InvokeButtonPressed()
         {
             ButtonPressed?.Invoke();
         }
 
-        protected void InvokeButtonReleased()
+        private void InvokeButtonReleased()
         {
             ButtonReleased?.Invoke();
-        }
-
-        protected virtual void Update()
-        {
         }
     }
 }

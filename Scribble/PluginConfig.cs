@@ -1,5 +1,4 @@
-﻿using System;
-using IPA.Config.Stores.Attributes;
+﻿using IPA.Config.Stores.Attributes;
 
 namespace Scribble
 {
@@ -31,9 +30,6 @@ namespace Scribble
 
         [Ignore]
         public bool FirstTimeLaunch { get; set; } = false;
-        
-        [Ignore]
-        public bool FPFCEnabled { get; set; } = Environment.CommandLine.Contains("fpfc");
 
         // Waits for a stable FPS before rendering the drawing
         public bool AnimationWaitForStableFPS { get; set; } = true;

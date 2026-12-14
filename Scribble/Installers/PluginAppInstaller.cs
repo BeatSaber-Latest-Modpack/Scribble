@@ -1,6 +1,4 @@
-﻿using System;
-using System.Linq;
-using IPA.Loader;
+﻿using IPA.Loader;
 using Scribble.Stores;
 using Zenject;
 
@@ -22,15 +20,6 @@ namespace Scribble.Installers
         {
             Container.BindInstance(_config);
             Container.Bind<PluginDirectories>().AsSingle();
-
-            var launchOptions = new LaunchOptions();
-
-            if (Environment.GetCommandLineArgs().Any(x => x.ToLower() == "fpfc"))
-            {
-                launchOptions.FPFC = true;
-            }
-
-            Container.BindInstance(launchOptions);
 
             Container.BindInterfacesAndSelfTo<AssetLoader>().AsSingle();
             Container.Bind<EffectStore>().AsSingle();
