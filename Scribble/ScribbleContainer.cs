@@ -348,7 +348,7 @@ namespace Scribble
 
         public void Delete(int index)
         {
-            if (index > _lineRenderers.Count - 1) return;
+            if (index < 0 || index > _lineRenderers.Count - 1) return;
             LineRenderer lr = _lineRenderers[index].LineRenderer;
             _lineRenderers.RemoveAt(index);
             Destroy(lr.gameObject);
