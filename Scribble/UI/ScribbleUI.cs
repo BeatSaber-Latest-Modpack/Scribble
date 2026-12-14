@@ -131,15 +131,45 @@ namespace Scribble.UI
 
         private void ButtonClicked()
         {
-            var drawingEnabled = _menuBrushManager.DrawingEnabled = !_menuBrushManager.DrawingEnabled;
+            SetDrawingEnabled(!_menuBrushManager.DrawingEnabled);
+        }
+
+        private void SetDrawingEnabled(bool drawingEnabled)
+        {
+            _menuBrushManager.DrawingEnabled = drawingEnabled;
             Shaded = !drawingEnabled;
             _startButton.Text = drawingEnabled ? "Stop Drawing" : "Start Drawing";
-            _screenSystem.gameObject.SetActive(!drawingEnabled);
-            if (_config.FirstTimeLaunch && !_pressedToggleBefore)
+            SetScreenSystemHidden(drawingEnabled);
+            if (drawingEnabled && _config.FirstTimeLaunch && !_pressedToggleBefore)
             {
                 _pressedToggleBefore = true;
                 _scribbleContainer.LoadAnimated("second", 0.004f, true);
             }
+        }
+
+        private static readonly Vector3 HiddenScreenSystemOffset = new Vector3(0, -10000f, 0);
+        private bool _screenSystemHidden;
+        private Vector3 _hiddenScreenSystemPosition;
+
+        private void SetScreenSystemHidden(bool hidden)
+        {
+            if (_screenSystem == null || _screenSystemHidden == hidden) return;
+            _screenSystemHidden = hidden;
+            var t = _screenSystem.transform;
+            if (hidden)
+            {
+                t.position += HiddenScreenSystemOffset;
+                _hiddenScreenSystemPosition = t.position;
+            }
+            else if ((t.position - _hiddenScreenSystemPosition).sqrMagnitude < 0.01f)
+            {
+                t.position -= HiddenScreenSystemOffset;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            SetScreenSystemHidden(false);
         }
 
         private void CreateContainer()
