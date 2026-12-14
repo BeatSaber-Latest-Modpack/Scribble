@@ -37,6 +37,11 @@ namespace Scribble.Stores
 
         public Effect GetEffect(string name)
         {
+            return FindEffect(name) ?? FindEffect("Standard");
+        }
+
+        private Effect FindEffect(string name)
+        {
             return EffectsList.FirstOrDefault(effect => effect.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
     }
