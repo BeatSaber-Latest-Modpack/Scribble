@@ -26,6 +26,7 @@ namespace Scribble.Installers
             Container.Bind<BrushTextures>().AsSingle();
             Container.BindInterfacesAndSelfTo<BrushStore>().AsSingle();
             Container.BindInterfacesAndSelfTo<ScribbleContainer>().FromNewComponentOnNewGameObject().AsSingle();
+            Container.BindInterfacesAndSelfTo<BeatClock>().AsSingle();
             Container.Bind<SaveSystem>().AsSingle();
             Container.Bind<PrimitiveMeshLoader>().AsSingle();
             Container.Bind<BrushMeshDrawer>().AsTransient();

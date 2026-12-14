@@ -24,7 +24,7 @@ namespace Scribble.Stores
         public void LoadEffects()
         {
             EffectsList.Clear();
-            foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(x=>x.BaseType==typeof(Effect)))
+            foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(x => typeof(Effect).IsAssignableFrom(x)))
             {
                 if(!(type.GetCustomAttribute<EffectAttribute>() is {} attr)) continue;
                 var shader = _assetLoader.LoadAsset<Shader>(attr.ShaderPath);

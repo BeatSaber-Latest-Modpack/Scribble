@@ -89,7 +89,6 @@ namespace Scribble
         void Start()
         {
             _logger.Info("Scribble Container initialized");
-            UpdateMaterials(1);
         }
 
         LineRenderer InitLineRenderer(CustomBrush brush, bool disableOnStart = true)
@@ -102,6 +101,7 @@ namespace Scribble
             lineRenderer.widthMultiplier = brush.Size * LineWidth;
             lineRenderer.numCornerVertices = 5;
             lineRenderer.numCapVertices = 5;
+            lineRenderer.generateLightingData = true;
             if (brush.TextureMode == CustomBrush.TextureModes.Stretch)
                 lineRenderer.textureMode = LineTextureMode.Stretch;
             else if (brush.TextureMode == CustomBrush.TextureModes.Tile)
@@ -109,11 +109,6 @@ namespace Scribble
             lineRenderer.material = brush.CreateMaterial(_effects);
             _lineRenderers.Add(new LinerendererData(lineRenderer, (CustomBrush)brush.Copy()));
             return lineRenderer;
-        }
-
-        public void UpdateMaterials(float bps)
-        {
-            Shader.SetGlobalFloat("Bpm", bps);
         }
 
         public void InitPoint(Vector3 point, SaberType saberType, CustomBrush brush)

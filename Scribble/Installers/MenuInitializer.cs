@@ -14,6 +14,7 @@ namespace Scribble.Installers
 
         public void Initialize()
         {
+            EnvironmentLights.SetMenuLightCount();
             _container.InitMenu(SceneManager.GetActiveScene());
         }
     }

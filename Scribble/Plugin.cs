@@ -18,6 +18,7 @@ namespace Scribble
             Logger = logger;
             zenjector.Install<PluginAppInstaller>(Location.App, config.Generated<PluginConfig>(), metadata);
             zenjector.Install<PluginMenuInstaller>(Location.Menu);
+            zenjector.Install<PluginPlayerInstaller>(Location.Player);
             zenjector.UseLogger(Logger);
         }
 
