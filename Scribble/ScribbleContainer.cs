@@ -168,10 +168,10 @@ namespace Scribble
                 LinerendererData lineRendererData = _lineRenderers[index];
                 Vector3[] positions = new Vector3[lineRendererData.LineRenderer.positionCount];
                 lineRendererData.LineRenderer.GetPositions(positions);
-                var relPos = lineRendererData.LineRenderer.transform.position;
+                var lineTransform = lineRendererData.LineRenderer.transform;
                 for (var i = 0; i < positions.Length; i++)
                 {
-                    Vector3 point = positions[i] + relPos;
+                    Vector3 point = lineTransform.TransformPoint(positions[i]);
                     if (Vector3.Distance(position, point) < size)
                     {
                         Delete(lineRendererData);
@@ -188,13 +188,13 @@ namespace Scribble
                 LinerendererData lineRendererData = _lineRenderers[index];
                 Vector3[] positions = new Vector3[lineRendererData.LineRenderer.positionCount];
                 lineRendererData.LineRenderer.GetPositions(positions);
-                var relPos = lineRendererData.LineRenderer.transform.position;
+                var lineTransform = lineRendererData.LineRenderer.transform;
                 for (var i = 0; i < positions.Length; i++)
                 {
-                    Vector3 point = positions[i] + relPos;
+                    Vector3 point = lineTransform.TransformPoint(positions[i]);
                     if (Vector3.Distance(position, point) < size)
                     {
-                        lineRendererData.Brush = brush;
+                        lineRendererData.Brush = (CustomBrush)brush.Copy();
                         ChangeBrush(lineRendererData.LineRenderer, brush);
                         break;
                     }
