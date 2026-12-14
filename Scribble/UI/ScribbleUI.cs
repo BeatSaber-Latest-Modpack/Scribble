@@ -8,7 +8,7 @@ using Screen = HMUI.Screen;
 
 namespace Scribble.UI
 {
-    internal class ScribbleUI : MonoBehaviour, IInitializable
+    internal class ScribbleUI : MonoBehaviour, IInitializable, ITickable
     {
         public MainViewController MainViewController;
 
@@ -40,6 +40,10 @@ namespace Scribble.UI
         private ViewControllerFactory _viewControllerFactory;
         private PluginConfig _config;
         private ScreenSystem _screenSystem;
+        private bool _inLobby;
+
+        [InjectOptional]
+        private GameServerLobbyFlowCoordinator _gameServerLobbyFlowCoordinator;
 
         [Inject]
         private void Construct(
@@ -165,6 +169,19 @@ namespace Scribble.UI
             {
                 t.position -= HiddenScreenSystemOffset;
             }
+        }
+
+        public void Tick()
+        {
+            var inLobby = _gameServerLobbyFlowCoordinator != null && _gameServerLobbyFlowCoordinator.isActivated;
+            if (inLobby == _inLobby || _canvas == null) return;
+            _inLobby = inLobby;
+
+            if (inLobby && _menuBrushManager.DrawingEnabled)
+            {
+                SetDrawingEnabled(false);
+            }
+            Show(!inLobby);
         }
 
         private void OnDestroy()
