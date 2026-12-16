@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -35,15 +36,14 @@ namespace Scribble.Helpers
 
                     break;
                 case ShaderPropertyType.Float:
-                    if (float.TryParse(propertyValue, out float floatValue))
+                    if (float.TryParse(propertyValue, NumberStyles.Float, CultureInfo.InvariantCulture, out float floatValue))
                     {
-                        Debug.Log($"Setting {propertyName} to {floatValue}");
                         mat.SetFloat(propertyName, floatValue);
                     }
 
                     break;
                 case ShaderPropertyType.Range:
-                    if (float.TryParse(propertyValue, out float rangeValue))
+                    if (float.TryParse(propertyValue, NumberStyles.Float, CultureInfo.InvariantCulture, out float rangeValue))
                     {
                         mat.SetFloat(propertyName, rangeValue);
                     }

@@ -18,9 +18,15 @@ namespace Scribble
                 Debug.LogError("Couldn't load AssetBundle from Stream");
                 return false;
             }
-            _assetBundle = AssetBundle.LoadFromStream(stream);
-            stream.Close();
-            return true;
+
+            using (stream)
+            using (var memory = new MemoryStream())
+            {
+                stream.CopyTo(memory);
+                _assetBundle = AssetBundle.LoadFromMemory(memory.ToArray());
+            }
+
+            return _assetBundle;
         }
 
         public T LoadAsset<T>(string name) where T : UnityEngine.Object

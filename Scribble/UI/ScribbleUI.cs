@@ -8,7 +8,7 @@ using Screen = HMUI.Screen;
 
 namespace Scribble.UI
 {
-    internal class ScribbleUI : MonoBehaviour, IInitializable
+    internal class ScribbleUI : MonoBehaviour, IInitializable, ITickable
     {
         public MainViewController MainViewController;
 
@@ -40,6 +40,10 @@ namespace Scribble.UI
         private ViewControllerFactory _viewControllerFactory;
         private PluginConfig _config;
         private ScreenSystem _screenSystem;
+        private bool _inLobby;
+
+        [InjectOptional]
+        private GameServerLobbyFlowCoordinator _gameServerLobbyFlowCoordinator;
 
         [Inject]
         private void Construct(
@@ -131,15 +135,58 @@ namespace Scribble.UI
 
         private void ButtonClicked()
         {
-            var drawingEnabled = _menuBrushManager.DrawingEnabled = !_menuBrushManager.DrawingEnabled;
+            SetDrawingEnabled(!_menuBrushManager.DrawingEnabled);
+        }
+
+        private void SetDrawingEnabled(bool drawingEnabled)
+        {
+            _menuBrushManager.DrawingEnabled = drawingEnabled;
             Shaded = !drawingEnabled;
             _startButton.Text = drawingEnabled ? "Stop Drawing" : "Start Drawing";
-            _screenSystem.gameObject.SetActive(!drawingEnabled);
-            if (_config.FirstTimeLaunch && !_pressedToggleBefore)
+            SetScreenSystemHidden(drawingEnabled);
+            if (drawingEnabled && _config.FirstTimeLaunch && !_pressedToggleBefore)
             {
                 _pressedToggleBefore = true;
                 _scribbleContainer.LoadAnimated("second", 0.004f, true);
             }
+        }
+
+        private static readonly Vector3 HiddenScreenSystemOffset = new Vector3(0, -10000f, 0);
+        private bool _screenSystemHidden;
+        private Vector3 _hiddenScreenSystemPosition;
+
+        private void SetScreenSystemHidden(bool hidden)
+        {
+            if (_screenSystem == null || _screenSystemHidden == hidden) return;
+            _screenSystemHidden = hidden;
+            var t = _screenSystem.transform;
+            if (hidden)
+            {
+                t.position += HiddenScreenSystemOffset;
+                _hiddenScreenSystemPosition = t.position;
+            }
+            else if ((t.position - _hiddenScreenSystemPosition).sqrMagnitude < 0.01f)
+            {
+                t.position -= HiddenScreenSystemOffset;
+            }
+        }
+
+        public void Tick()
+        {
+            var inLobby = _gameServerLobbyFlowCoordinator != null && _gameServerLobbyFlowCoordinator.isActivated;
+            if (inLobby == _inLobby || _canvas == null) return;
+            _inLobby = inLobby;
+
+            if (inLobby && _menuBrushManager.DrawingEnabled)
+            {
+                SetDrawingEnabled(false);
+            }
+            Show(!inLobby);
+        }
+
+        private void OnDestroy()
+        {
+            SetScreenSystemHidden(false);
         }
 
         private void CreateContainer()
@@ -205,7 +252,7 @@ namespace Scribble.UI
 
             var btn = _toolbar.CreateSimpleButton("Clear", toolbarButtonColors);
             SetupButton(btn);
-            btn.AddListener(delegate { if (!_scribbleContainer.IsInAnimation) _scribbleContainer.Clear(); });
+            btn.AddListener(delegate { _scribbleContainer.Clear(); });
             btn.GameObject.SetActive(true);
 
             btn = _toolbar.CreateSimpleButton("Undo", toolbarButtonColors);

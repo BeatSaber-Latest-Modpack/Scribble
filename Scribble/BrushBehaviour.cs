@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using IPA.Utilities;
-using Scribble.Installers;
 using Scribble.Stores;
 using Scribble.Tools;
 using SiraUtil.Logging;
+using SiraUtil.Tools.FPFC;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using VRUIControls;
@@ -49,7 +49,7 @@ namespace Scribble
         private BrushStore _brushStore;
         private ScribbleContainer _container;
         private PluginConfig _config;
-        private bool _isFpfc;
+        private IFPFCSettings _fpfcSettings;
         private Transform _transform;
         private Dictionary<string, ITool> _tools;
 
@@ -86,7 +86,7 @@ namespace Scribble
             BrushStore brushStore,
             SiraLog logger,
             ScribbleContainer container,
-            LaunchOptions launchOptions,
+            IFPFCSettings fpfcSettings,
             BrushMeshDrawer brushMeshDrawer,
             PluginConfig config)
         {
@@ -96,7 +96,7 @@ namespace Scribble
             _container = container;
             _config = config;
 
-            _isFpfc = launchOptions.FPFC;
+            _fpfcSettings = fpfcSettings;
             _transform = transform;
             _brushMeshDrawer = brushMeshDrawer;
         }
@@ -133,17 +133,8 @@ namespace Scribble
                 _tools.Add(toolType.Name, tool);
             }
 
-            if (_isFpfc)
-            {
-                _inputManager = gameObject.AddComponent<MouseInputManager>();
-                ((MouseInputManager) _inputManager).ButtonIdx = saberType == SaberType.SaberA ? 0 : 1;
-            }
-            else
-            {
-                _inputManager = gameObject.AddComponent<VrInputManager>();
-                ((VrInputManager)_inputManager).SaberType = saberType;
-            }
-
+            _inputManager = gameObject.AddComponent<InputManager>();
+            _inputManager.Init(saberType, _fpfcSettings);
             _inputManager.ButtonPressed += OnPress;
             _inputManager.ButtonReleased += OnRelease;
 
@@ -232,7 +223,7 @@ namespace Scribble
 
         private Vector3 GetPos()
         {
-            if (!_isFpfc) return _transform.position;
+            if (!_fpfcSettings.Enabled) return _transform.position;
             return _transform.position + _transform.forward * 2;
         }
 

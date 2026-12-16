@@ -1,3 +1,4 @@
+using SiraUtil.Tools.FPFC;
 using UnityEngine;
 
 namespace Scribble
@@ -26,9 +27,9 @@ namespace Scribble
         
         public float SizeMultiplier { get; set; } = 0.5f;
         
-        public BrushMeshDrawer(AssetLoader assetLoader, PrimitiveMeshLoader primitiveMeshLoader, PluginConfig pluginConfig)
+        public BrushMeshDrawer(AssetLoader assetLoader, PrimitiveMeshLoader primitiveMeshLoader, IFPFCSettings fpfcSettings)
         {
-            _pluginConfig = pluginConfig;
+            _fpfcSettings = fpfcSettings;
             _mesh = primitiveMeshLoader.GetMesh(PrimitiveType.Plane);
             _material = assetLoader.LoadAsset<Material>(BrushMaterialName);
             _material.SetFloat(Clip, 0.3589f);
@@ -37,7 +38,7 @@ namespace Scribble
 
         public void DrawMesh(Vector3 pos, Quaternion rotation, float scale, MaterialPropertyBlock propertyBlock)
         {
-            if (_pluginConfig.FPFCEnabled)
+            if (_fpfcSettings.Enabled)
                 return;
             
             Graphics.DrawMesh(_mesh, Matrix4x4.TRS(pos, rotation, Vector3.one * scale), _material, 0, null, 0, propertyBlock);
@@ -57,7 +58,7 @@ namespace Scribble
         private Material _material;
         private Transform _parent;
         
-        private readonly PluginConfig _pluginConfig;
+        private readonly IFPFCSettings _fpfcSettings;
 
         private static readonly Quaternion MeshRotation = Quaternion.Euler(-90, 0, 0);
         private static readonly int Clip = Shader.PropertyToID("_Clip");

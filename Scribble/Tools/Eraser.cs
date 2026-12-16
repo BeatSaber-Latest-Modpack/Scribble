@@ -29,19 +29,25 @@ namespace Scribble.Tools
             UpdateBrushMesh();
         }
 
-        public void OnDown(Vector3 _)
+        public void OnDown(Vector3 position)
         {
             UpdateBrushMesh();
             _shouldRender = true;
+            Use(position);
         }
 
         public void OnUpdate(Vector3 position)
         {
             if (Vector3.Distance(_lastErasePosition, position) > 0.1f)
             {
-                _lastErasePosition = position;
-                _container.Erase(_lastErasePosition, EraserSize);
+                Use(position);
             }
+        }
+
+        private void Use(Vector3 position)
+        {
+            _lastErasePosition = position;
+            _container.Erase(position, EraserSize);
         }
 
         public void OnUp(Vector3 _)

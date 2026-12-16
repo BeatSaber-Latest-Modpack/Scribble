@@ -24,7 +24,7 @@ namespace Scribble.Stores
         public void LoadEffects()
         {
             EffectsList.Clear();
-            foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(x=>x.BaseType==typeof(Effect)))
+            foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(x => typeof(Effect).IsAssignableFrom(x)))
             {
                 if(!(type.GetCustomAttribute<EffectAttribute>() is {} attr)) continue;
                 var shader = _assetLoader.LoadAsset<Shader>(attr.ShaderPath);
@@ -36,6 +36,11 @@ namespace Scribble.Stores
         }
 
         public Effect GetEffect(string name)
+        {
+            return FindEffect(name) ?? FindEffect("Standard");
+        }
+
+        private Effect FindEffect(string name)
         {
             return EffectsList.FirstOrDefault(effect => effect.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }

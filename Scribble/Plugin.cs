@@ -13,10 +13,12 @@ namespace Scribble
         IPA.Logging.Logger Logger { get; set; }
 
         [Init]
-        public Plugin(Config config, Zenjector zenjector, PluginMetadata metadata)
+        public Plugin(IPA.Logging.Logger logger, Config config, Zenjector zenjector, PluginMetadata metadata)
         {
+            Logger = logger;
             zenjector.Install<PluginAppInstaller>(Location.App, config.Generated<PluginConfig>(), metadata);
             zenjector.Install<PluginMenuInstaller>(Location.Menu);
+            zenjector.Install<PluginPlayerInstaller>(Location.Player);
             zenjector.UseLogger(Logger);
         }
 

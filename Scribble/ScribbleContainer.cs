@@ -27,7 +27,9 @@ namespace Scribble
         public LineRenderer CurrentLineRendererRight;
         private readonly List<LinerendererData> _lineRenderers = new List<LinerendererData>();
 
-        private Coroutine _animatedLoadRoutine;
+        private static SaveSystem.DrawingData _drawingFromLastRun;
+
+        private int _runningAnimations;
         private SiraLog _logger;
         private EffectStore _effects;
         private SaveSystem _saveSystem;
@@ -35,7 +37,7 @@ namespace Scribble
         private Scene _menuScene;
         private FPSCounter _fpsCounter;
 
-        public bool IsInAnimation => _animatedLoadRoutine != null;
+        public bool IsInAnimation => _runningAnimations > 0;
 
         [Inject]
         private void Construct(SiraLog logger, EffectStore effects, SaveSystem saveSystem, PluginConfig config)
@@ -55,11 +57,13 @@ namespace Scribble
 
             SetContext(_config.VisibleDuringPlay);
 
-            //MakeSptObject(@"C:\Users\Julian\Desktop\Scribble_Points.spt");
-            // LoadBundle();
-            //return;
-
-            if (_config.FirstTimeLaunch)
+            if (_drawingFromLastRun != null)
+            {
+                var drawing = _drawingFromLastRun;
+                _drawingFromLastRun = null;
+                LoadInstant(drawing);
+            }
+            else if (_config.FirstTimeLaunch)
             {
                 LoadAnimated("first", 0.004f, true);
             }
@@ -69,17 +73,6 @@ namespace Scribble
                 if (!file.Exists) return;
                 Load(file);
             }
-        }
-
-        public void LoadBundle()
-        {
-            var data = File.ReadAllBytes("/home/julian/Desktop/Bundle/BSData");
-            var bundle = AssetBundle.LoadFromMemory(data);
-            var prefab = bundle.LoadAsset<GameObject>("MatSphere");
-            var go = Instantiate(prefab);
-            go.transform.position = new Vector3(0, 1, 0);
-            DontDestroyOnLoad(go);
-            Debug.Log("Loaded bundle");
         }
 
         public void SetContext(bool showInGame)
@@ -96,7 +89,6 @@ namespace Scribble
         void Start()
         {
             _logger.Info("Scribble Container initialized");
-            UpdateMaterials(1);
         }
 
         LineRenderer InitLineRenderer(CustomBrush brush, bool disableOnStart = true)
@@ -109,6 +101,7 @@ namespace Scribble
             lineRenderer.widthMultiplier = brush.Size * LineWidth;
             lineRenderer.numCornerVertices = 5;
             lineRenderer.numCapVertices = 5;
+            lineRenderer.generateLightingData = true;
             if (brush.TextureMode == CustomBrush.TextureModes.Stretch)
                 lineRenderer.textureMode = LineTextureMode.Stretch;
             else if (brush.TextureMode == CustomBrush.TextureModes.Tile)
@@ -116,11 +109,6 @@ namespace Scribble
             lineRenderer.material = brush.CreateMaterial(_effects);
             _lineRenderers.Add(new LinerendererData(lineRenderer, (CustomBrush)brush.Copy()));
             return lineRenderer;
-        }
-
-        public void UpdateMaterials(float bps)
-        {
-            Shader.SetGlobalFloat("Bpm", bps);
         }
 
         public void InitPoint(Vector3 point, SaberType saberType, CustomBrush brush)
@@ -168,10 +156,10 @@ namespace Scribble
                 LinerendererData lineRendererData = _lineRenderers[index];
                 Vector3[] positions = new Vector3[lineRendererData.LineRenderer.positionCount];
                 lineRendererData.LineRenderer.GetPositions(positions);
-                var relPos = lineRendererData.LineRenderer.transform.position;
+                var lineTransform = lineRendererData.LineRenderer.transform;
                 for (var i = 0; i < positions.Length; i++)
                 {
-                    Vector3 point = positions[i] + relPos;
+                    Vector3 point = lineTransform.TransformPoint(positions[i]);
                     if (Vector3.Distance(position, point) < size)
                     {
                         Delete(lineRendererData);
@@ -188,13 +176,13 @@ namespace Scribble
                 LinerendererData lineRendererData = _lineRenderers[index];
                 Vector3[] positions = new Vector3[lineRendererData.LineRenderer.positionCount];
                 lineRendererData.LineRenderer.GetPositions(positions);
-                var relPos = lineRendererData.LineRenderer.transform.position;
+                var lineTransform = lineRendererData.LineRenderer.transform;
                 for (var i = 0; i < positions.Length; i++)
                 {
-                    Vector3 point = positions[i] + relPos;
+                    Vector3 point = lineTransform.TransformPoint(positions[i]);
                     if (Vector3.Distance(position, point) < size)
                     {
-                        lineRendererData.Brush = brush;
+                        lineRendererData.Brush = (CustomBrush)brush.Copy();
                         ChangeBrush(lineRendererData.LineRenderer, brush);
                         break;
                     }
@@ -334,11 +322,21 @@ namespace Scribble
 
         public void Clear()
         {
+            StopAnimations();
             foreach (LinerendererData data in _lineRenderers)
             {
-                Destroy(data.LineRenderer);
+                Destroy(data.LineRenderer.gameObject);
             }
             _lineRenderers.Clear();
+        }
+
+        private void StopAnimations()
+        {
+            if (!IsInAnimation) return;
+            StopAllCoroutines();
+            _runningAnimations = 0;
+            StopAnimation = false;
+            OnAnimationStateChanged?.Invoke(false);
         }
 
         public void Undo()
@@ -348,7 +346,7 @@ namespace Scribble
 
         public void Delete(int index)
         {
-            if (index > _lineRenderers.Count - 1) return;
+            if (index < 0 || index > _lineRenderers.Count - 1) return;
             LineRenderer lr = _lineRenderers[index].LineRenderer;
             _lineRenderers.RemoveAt(index);
             Destroy(lr.gameObject);
@@ -389,7 +387,11 @@ namespace Scribble
 
         private void LoadInstant(FileInfo file)
         {
-            var data = _saveSystem.LoadPng(file);
+            LoadInstant(_saveSystem.LoadPng(file));
+        }
+
+        private void LoadInstant(SaveSystem.DrawingData data)
+        {
             if (data == null) return;
             foreach (SaveSystem.SerializableLineRendererData lineRendererData in data.LineRendererData)
             {
@@ -410,19 +412,24 @@ namespace Scribble
 
         public void LoadAnimated(string resourceName, float delay, bool replace, float zOffset = 0)
         {
-            _animatedLoadRoutine = StartCoroutine(LoadAnimatedCoroutine(_saveSystem.LoadPngFromResource(resourceName), delay, replace, zOffset));
+            StartAnimation(_saveSystem.LoadPngFromResource(resourceName), delay, replace, zOffset);
         }
 
         public void LoadAnimated(FileInfo file, float delay, bool replace, float zOffset = 0)
         {
-            _animatedLoadRoutine = StartCoroutine(LoadAnimatedCoroutine(_saveSystem.LoadPng(file), delay, replace, zOffset));
+            StartAnimation(_saveSystem.LoadPng(file), delay, replace, zOffset);
         }
 
-        IEnumerator LoadAnimatedCoroutine(SaveSystem.DrawingData data, float delay, bool replace, float startDelay = 0)
+        private void StartAnimation(SaveSystem.DrawingData data, float delay, bool replace, float startDelay)
         {
-            if (data == null) yield break;
+            if (data == null) return;
             if (replace) Clear();
+            StartCoroutine(LoadAnimatedCoroutine(data, delay, startDelay));
+        }
 
+        IEnumerator LoadAnimatedCoroutine(SaveSystem.DrawingData data, float delay, float startDelay = 0)
+        {
+            _runningAnimations++;
             OnAnimationStateChanged?.Invoke(true);
 
             var waitForFpsSecs = new WaitForSeconds(0.1f);
@@ -465,9 +472,10 @@ namespace Scribble
                 }
             }
 
+            _runningAnimations--;
+            if (IsInAnimation) yield break;
             OnAnimationStateChanged?.Invoke(false);
             StopAnimation = false;
-            _animatedLoadRoutine = null;
         }
 
         private IEnumerator WaitForFrames(int frameCount)
@@ -498,15 +506,12 @@ namespace Scribble
             }
         }
 
-        public void OnGameStarted()
-        {
-            BeatmapObjectSpawnController spawnController = FindObjectOfType<BeatmapObjectSpawnController>();
-            // UpdateMaterials(spawnController.currentBpm / 60);
-        }
-
         public void Dispose()
         {
-            // DestroyImmediate(gameObject);
+            if (this == null) return;
+
+            if (_lineRenderers.Count > 0) _drawingFromLastRun = new SaveSystem.DrawingData(_lineRenderers);
+            Destroy(gameObject);
         }
 
         internal class LinerendererData

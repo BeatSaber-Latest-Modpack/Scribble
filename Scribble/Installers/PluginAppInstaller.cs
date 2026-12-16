@@ -1,6 +1,4 @@
-﻿using System;
-using System.Linq;
-using IPA.Loader;
+﻿using IPA.Loader;
 using Scribble.Stores;
 using Zenject;
 
@@ -14,7 +12,7 @@ namespace Scribble.Installers
         {
             _config = config;
 
-            if (_config.LastUsedVersion == "0.0.0") _config.FirstTimeLaunch = true;
+            _config.FirstTimeLaunch = _config.LastUsedVersion == "0.0.0";
             _config.LastUsedVersion = metadata.HVersion.ToString();
         }
 
@@ -23,20 +21,12 @@ namespace Scribble.Installers
             Container.BindInstance(_config);
             Container.Bind<PluginDirectories>().AsSingle();
 
-            var launchOptions = new LaunchOptions();
-
-            if (Environment.GetCommandLineArgs().Any(x => x.ToLower() == "fpfc"))
-            {
-                launchOptions.FPFC = true;
-            }
-
-            Container.BindInstance(launchOptions);
-
             Container.BindInterfacesAndSelfTo<AssetLoader>().AsSingle();
             Container.Bind<EffectStore>().AsSingle();
             Container.Bind<BrushTextures>().AsSingle();
             Container.BindInterfacesAndSelfTo<BrushStore>().AsSingle();
             Container.BindInterfacesAndSelfTo<ScribbleContainer>().FromNewComponentOnNewGameObject().AsSingle();
+            Container.BindInterfacesAndSelfTo<BeatClock>().AsSingle();
             Container.Bind<SaveSystem>().AsSingle();
             Container.Bind<PrimitiveMeshLoader>().AsSingle();
             Container.Bind<BrushMeshDrawer>().AsTransient();

@@ -54,3 +54,15 @@ Tiling = (1.0, 1.0)
 _Smoothness = 1
 _FogScale = 0.1
 ```
+
+### Effects
+| Effect | Description |
+| --- | --- |
+| `Standard` | Plain color |
+| `Animated` | The texture moves along the line |
+| `DotBPM` | A glowing dot runs along the line on every beat of the song (once per second in the menu) |
+| `Light1` - `Light6` | Gets brighter and glows with one of the lights of the environment. Environments with fewer lights use another one instead. Black brushes take the color of the light |
+| `Lit` | Metallic tube that is lit by the environment and fades into its fog |
+
+Additional properties only work with `Lit`, e.g. `_Metallic`, `_Smoothness`, `_Ambient`, `_ReflectionProbeIntensity`, `_FogStartOffset`, `_FogScale`, `_FogHeightScale` and `_FogHeightOffset`.
+They are not saved in drawings.

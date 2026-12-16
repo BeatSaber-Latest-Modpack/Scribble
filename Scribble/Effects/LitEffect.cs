@@ -1,11 +1,10 @@
-// Currently broken
-/*using Scribble.Helpers;
+using Scribble.Helpers;
 using Scribble.Stores;
 using UnityEngine;
 
 namespace Scribble.Effects
 {
-    [Effect("CustomSimpleLitTube.shader")]
+    [Effect("customsimplelittube.shader")]
     internal class LitEffect : Effect
     {
         public LitEffect(Shader shader, string name, BrushTextures brushTextures) : base(shader, name, brushTextures)
@@ -19,4 +18,4 @@ namespace Scribble.Effects
             return mat;
         }
     }
-}*/
+}
