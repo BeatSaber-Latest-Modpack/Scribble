@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using Object = UnityEngine.Object;
 
 namespace Scribble
@@ -24,8 +25,11 @@ namespace Scribble
         public static Camera CreateCamera(Vector3 position, Vector3 rotation)
         {
             //GameObject go = new GameObject("ThumbnailCam");
-            GameObject go = GameObject.Instantiate(Camera.main.gameObject);
+            GameObject holder = new GameObject("ThumbnailCamHolder");
+            holder.SetActive(false);
+            GameObject go = Object.Instantiate(Camera.main.gameObject, holder.transform);
             go.SetActive(false);
+            Object.DestroyImmediate(go.GetComponent<MainCamera>());
             while (go.transform.childCount > 0)
             {
                 Object.DestroyImmediate(go.transform.GetChild(0).gameObject);
@@ -33,12 +37,14 @@ namespace Scribble
             Object.DestroyImmediate(go.GetComponent("AudioListener"));
             Object.DestroyImmediate(go.GetComponent("MeshCollider"));
             var camera = go.GetComponent<Camera>();
-            camera.stereoTargetEye = StereoTargetEyeMask.None;
+            camera.GetUniversalAdditionalCameraData().allowXRRendering = false;
             camera.cullingMask = 1 << 30;
             camera.fieldOfView = 60f;
             camera.enabled = true;
             LIV.SDK.Unity.LIV liv = camera.GetComponent<LIV.SDK.Unity.LIV>();
-            if (liv) Object.Destroy(liv);
+            if (liv) Object.DestroyImmediate(liv);
+            go.transform.SetParent(null, false);
+            Object.Destroy(holder);
             go.SetActive(true);
             go.transform.position = position;
             go.transform.rotation = Quaternion.Euler(rotation);
