@@ -2,13 +2,13 @@
   "$schema": "https://raw.githubusercontent.com/beat-saber-modding-group/BSIPA-MetadataFileSchema/master/Schema.json",
   "author": "Toni Macaroni",
   "description": "A Beat Saber mod that allows you to draw in the scene",
-  "gameVersion": "1.44.2",
+  "gameVersion": "1.46.0",
   "id": "Scribble",
   "name": "Scribble",
-  "version": "0.2.7",
+  "version": "0.3.0",
   "dependsOn": {
     "BSIPA": "^4.3.0",
-    "SiraUtil": "^3.4.1",
+    "SiraUtil": "^3.5.0",
     "BeatSaberMarkupLanguage": "^1.14.2",
     "Ini Parser": "^2.5.9"
   },
